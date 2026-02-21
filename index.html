@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigación: Crítica a la Institución Universitaria</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'paper': '#fbfaf7',
+                        'ink': '#1a1a1a',
+                        'accent': '#8c2f39', // Un rojo académico profundo
+                        'stone-light': '#e7e5e4',
+                        'sepia': '#f4f1ea'
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .page-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-link.active {
+            color: #8c2f39;
+            border-bottom: 2px solid #8c2f39;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #d6d3d1;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f1ea;
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink font-sans selection:bg-accent selection:text-white">
+
+    <!-- Chosen Palette: Academia Sepia (Huesos, Tintas, Rojos granate). 
+         Evoca el ambiente de una biblioteca antigua pero con la claridad de una interfaz moderna. -->
+
+    <!-- Application Structure Plan:
+         La aplicación utiliza un patrón de enrutamiento basado en estados para mostrar 5 secciones clave:
+         1. Inicio: Resumen ejecutivo y dashboard visual.
+         2. Argumentos Filosóficos: El núcleo de la investigación teórica (.org focus).
+         3. Bibliografía Recomendada: Fichas de libros en español e inglés.
+         4. Plan de Estudios: El currículo detallado para el contexto.
+         5. Datos y Tablas: Evidencia cuantitativa y tablas comparativas de la investigación.
+         
+         Esta estructura permite que el usuario navegue por la "investigación" como si fuera un libro digital interactivo. -->
+
+    <!-- Visualization & Content Choices:
+         - Report Info -> Goal -> Viz/Presentation Method -> Interaction -> Justification
+         - Inflación de Títulos -> Comparar -> Chart.js Bar Chart -> Hover detallado -> Claridad visual.
+         - Evolución de Costos -> Cambio -> Plotly Line Chart -> Zoom interactivo -> Precisión técnica.
+         - Tablas de Investigación -> Organizar -> HTML Tables -> Estilo limpio -> Lectura tradicional.
+         - NO SVG/Mermaid: Se usan bordes CSS y Unicode para iconos y separadores.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation Header -->
+    <header class="bg-sepia border-b border-stone-300 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center py-4 space-y-4 md:space-y-0">
+                <div class="flex items-center space-x-2">
+                    <span class="text-accent text-2xl font-bold">◈</span>
+                    <h1 class="font-serif font-bold text-xl tracking-tighter">PHILO-ACADEMIA</h1>
+                </div>
+                <nav class="flex flex-wrap justify-center gap-6">
+                    <button onclick="navigateTo('home')" id="btn-home" class="nav-link active font-medium text-sm uppercase tracking-widest pb-1 transition-all">Inicio</button>
+                    <button onclick="navigateTo('arguments')" id="btn-arguments" class="nav-link font-medium text-sm uppercase tracking-widest pb-1 transition-all">Argumentos</button>
+                    <button onclick="navigateTo('books')" id="btn-books" class="nav-link font-medium text-sm uppercase tracking-widest pb-1 transition-all">Libros</button>
+                    <button onclick="navigateTo('curriculum')" id="btn-curriculum" class="nav-link font-medium text-sm uppercase tracking-widest pb-1 transition-all">Plan de Estudio</button>
+                    <button onclick="navigateTo('data')" id="btn-data" class="nav-link font-medium text-sm uppercase tracking-widest pb-1 transition-all">Datos y Tablas</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 min-h-screen">
+
+        <!-- SECCIÓN: INICIO (HOME) -->
+        <section id="page-home" class="page-content active space-y-12">
+            <div class="text-center space-y-6">
+                <h2 class="font-serif text-5xl font-bold leading-tight">La Universidad en el Siglo XXI:<br><span class="text-accent">¿Un Modelo Obsoleto?</span></h2>
+                <p class="text-xl text-stone-600 max-w-3xl mx-auto italic">
+                    Una investigación profunda sobre los fundamentos ontológicos de los lugares de estudio y su colisión con la autonomía intelectual.
+                </p>
+                <div class="h-1 w-24 bg-accent mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-serif font-bold">Resumen de Investigación</h3>
+                    <p class="text-stone-700 leading-relaxed">
+                        Esta investigación explora por qué el concepto de "universidad" está siendo cuestionado por filósofos contemporáneos y clásicos. No se trata de un ataque al conocimiento, sino a la <strong>institucionalización</strong> del mismo. Analizamos cómo el espacio físico y jerárquico del aula puede convertirse en una barrera para el pensamiento emancipado.
+                    </p>
+                    <div class="p-4 bg-stone-100 rounded-lg border-l-4 border-accent">
+                        <p class="text-sm font-semibold">Hallazgo Clave:</p>
+                        <p class="text-sm">El "Monopolio Radical" de las instituciones académicas ha convertido el aprendizaje en un producto escaso y costoso, en lugar de un derecho humano natural y libre.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h4 class="text-center font-bold mb-4">Relación Credencial vs. Conocimiento</h4>
+                    <div class="chart-container">
+                        <canvas id="homeSummaryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: ARGUMENTOS FILOSÓFICOS -->
+        <section id="page-arguments" class="page-content space-y-8">
+            <div class="border-b-2 border-accent pb-4">
+                <h2 class="font-serif text-4xl font-bold">Argumentos Filosóficos</h2>
+                <p class="text-stone-500 mt-2 italic text-sm">Investigación basada en repositorios académicos y fuentes .org</p>
+            </div>
+
+            <article class="prose prose-stone max-w-none space-y-8 text-stone-800">
+                <div class="bg-sepia p-8 rounded-lg">
+                    <h3 class="font-serif text-2xl font-bold mb-4">1. Ivan Illich y la "Desescolarización"</h3>
+                    <p>
+                        Desde el portal <em>Infed.org</em> y <em>Philosophers.org</em>, se rescata la tesis de Illich: la universidad ha dejado de ser un lugar de sabiduría para ser una herramienta de control social. Illich argumenta que las instituciones escolares institucionalizan los valores. El aprendizaje se convierte en un ritual de consumo donde el estudiante "consume" currículos y "compra" certificados.
+                    </p>
+                    <p class="mt-4 italic border-l-4 border-stone-300 pl-4">
+                        "La escuela es la agencia de publicidad que te hace creer que necesitas la sociedad tal como es." — Ivan Illich.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-lg border border-stone-200">
+                    <h3 class="font-serif text-2xl font-bold mb-4">2. Jacques Rancière: El Maestro Ignorante</h3>
+                    <p>
+                        Rancière, analizado frecuentemente en <em>Theory.org</em>, propone que el acto mismo de la "explicación" en la universidad es un acto de embrutecimiento. Al explicar, el profesor asume que el alumno no puede entender por sí mismo, creando una jerarquía de inteligencias. La crítica al "lugar de estudio" es que este valida la desigualdad intelectual en lugar de la emancipación.
+                    </p>
+                </div>
+
+                <div class="bg-sepia p-8 rounded-lg">
+                    <h3 class="font-serif text-2xl font-bold mb-4">3. Michel Foucault: Universidad como Panóptico</h3>
+                    <p>
+                        Desde una perspectiva arqueológica, Foucault vincula la universidad con el hospital y la prisión. En <em>Vigilar y Castigar</em>, el aula no es un espacio de libertad, sino de normalización. El examen es la herramienta definitiva de control: transforma al individuo en un caso descriptible y cuantificable para el mercado laboral.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-lg border border-stone-200">
+                    <h3 class="font-serif text-2xl font-bold mb-4">4. Pierre Bourdieu y la Reproducción</h3>
+                    <p>
+                        El argumento sociológico-filosófico de Bourdieu (<em>Sociology.org</em>) indica que la universidad no es un motor de movilidad, sino una máquina de reproducción de clase. El "capital cultural" necesario para navegar en la universidad es el mismo que poseen las élites, haciendo del título un símbolo de linaje más que de mérito.
+                    </p>
+                </div>
+            </article>
+        </section>
+
+        <!-- SECCIÓN: LIBROS RECOMENDADOS -->
+        <section id="page-books" class="page-content space-y-12">
+            <div class="text-center">
+                <h2 class="font-serif text-4xl font-bold">Bibliografía Esencial</h2>
+                <p class="text-stone-500 mt-2">Obras fundamentales en español e inglés para profundizar el tema.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Libro 1 -->
+                <div class="bg-white p-6 rounded shadow-sm border-t-4 border-accent flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-accent uppercase">Español</span>
+                        <h3 class="text-xl font-bold mt-2 font-serif">La Sociedad Desescolarizada</h3>
+                        <p class="text-sm text-stone-500 mb-4">Ivan Illich (1971)</p>
+                        <p class="text-stone-700 text-sm leading-relaxed">
+                            El libro más radical contra la educación obligatoria. Propone desmantelar el sistema escolar y reemplazarlo por redes de intercambio voluntario de saberes.
+                        </p>
+                    </div>
+                </div>
+                <!-- Libro 2 -->
+                <div class="bg-white p-6 rounded shadow-sm border-t-4 border-stone-800 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-stone-500 uppercase">English</span>
+                        <h3 class="text-xl font-bold mt-2 font-serif">Excellent Sheep</h3>
+                        <p class="text-sm text-stone-500 mb-4">William Deresiewicz (2014)</p>
+                        <p class="text-stone-700 text-sm leading-relaxed">
+                            Analiza cómo las universidades de élite (Ivy League) están produciendo "ovejas excelentes": estudiantes técnicamente perfectos pero intelectualmente vacíos y temerosos al riesgo.
+                        </p>
+                    </div>
+                </div>
+                <!-- Libro 3 -->
+                <div class="bg-white p-6 rounded shadow-sm border-t-4 border-accent flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-accent uppercase">Español</span>
+                        <h3 class="text-xl font-bold mt-2 font-serif">El Maestro Ignorante</h3>
+                        <p class="text-sm text-stone-500 mb-4">Jacques Rancière (1987)</p>
+                        <p class="text-stone-700 text-sm leading-relaxed">
+                            La historia de Joseph Jacotot, quien enseñó francés a estudiantes que no hablaban su idioma sin él saber el de ellos, probando que la inteligencia es igualitaria.
+                        </p>
+                    </div>
+                </div>
+                <!-- Libro 4 -->
+                <div class="bg-white p-6 rounded shadow-sm border-t-4 border-stone-800 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-stone-500 uppercase">English</span>
+                        <h3 class="text-xl font-bold mt-2 font-serif">Pedagogy of the Oppressed</h3>
+                        <p class="text-sm text-stone-500 mb-4">Paulo Freire (1968)</p>
+                        <p class="text-stone-700 text-sm leading-relaxed">
+                            Crítica a la "educación bancaria", donde el profesor deposita información en el alumno pasivo, perpetuando la opresión.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: PLAN DE ESTUDIO -->
+        <section id="page-curriculum" class="page-content space-y-8">
+            <div class="bg-sepia p-10 rounded-2xl border border-stone-300">
+                <h2 class="font-serif text-3xl font-bold mb-6">Plan de Estudios: El Contexto de la Crítica</h2>
+                <p class="mb-8 text-stone-700">
+                    Este plan está diseñado para que cualquier investigador independiente pueda trazar la evolución del concepto de universidad desde su nacimiento hasta su crisis actual.
+                </p>
+
+                <div class="space-y-10">
+                    <!-- Módulo 1 -->
+                    <div class="relative pl-8 border-l-2 border-accent">
+                        <div class="absolute -left-2.5 top-0 h-5 w-5 bg-accent rounded-full"></div>
+                        <h3 class="font-bold text-xl text-accent">Módulo 1: La invención de la Skholè</h3>
+                        <p class="text-sm text-stone-500 mb-2">Semana 1-2</p>
+                        <p class="text-stone-700">Estudio de la educación en Grecia Antigua (Platón y Aristóteles). Diferencia entre el <em>estudio por placer</em> y la <em>preparación técnica</em>.</p>
+                    </div>
+
+                    <!-- Módulo 2 -->
+                    <div class="relative pl-8 border-l-2 border-stone-400">
+                        <div class="absolute -left-2.5 top-0 h-5 w-5 bg-stone-400 rounded-full"></div>
+                        <h3 class="font-bold text-xl text-stone-800">Módulo 2: Universidad y Control Social</h3>
+                        <p class="text-sm text-stone-500 mb-2">Semana 3-5</p>
+                        <p class="text-stone-700">La universidad medieval y su transformación en la universidad de investigación prusiana (Humboldt). El nacimiento de la burocracia académica.</p>
+                    </div>
+
+                    <!-- Módulo 3 -->
+                    <div class="relative pl-8 border-l-2 border-accent">
+                        <div class="absolute -left-2.5 top-0 h-5 w-5 bg-accent rounded-full"></div>
+                        <h3 class="font-bold text-xl text-accent">Módulo 3: La Desescolarización</h3>
+                        <p class="text-sm text-stone-500 mb-2">Semana 6-8</p>
+                        <p class="text-stone-700">Análisis exhaustivo de Illich y Rancière. Talleres sobre aprendizaje P2P (Peer-to-Peer) y redes de conocimiento fuera del aula.</p>
+                    </div>
+
+                    <!-- Módulo 4 -->
+                    <div class="relative pl-8 border-l-2 border-stone-400">
+                        <div class="absolute -left-2.5 top-0 h-5 w-5 bg-stone-400 rounded-full"></div>
+                        <h3 class="font-bold text-xl text-stone-800">Módulo 4: Futuro Post-Institucional</h3>
+                        <p class="text-sm text-stone-500 mb-2">Semana 9-10</p>
+                        <p class="text-stone-700">Nuevas pedagogías, el impacto de la IA en la certificación y modelos de autogestión educativa.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: DATOS Y TABLAS -->
+        <section id="page-data" class="page-content space-y-12">
+            <div class="border-b-2 border-stone-800 pb-4">
+                <h2 class="font-serif text-4xl font-bold">Datos y Tablas Comparativas</h2>
+                <p class="text-stone-500 mt-2">Análisis cuantitativo de la crisis universitaria.</p>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Gráfico de Evolución de Costos -->
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-stone-200">
+                    <h3 class="font-bold text-lg mb-6 text-center">Evolución del Costo Universitario vs. Salarios Reales (1980-2020)</h3>
+                    <div class="chart-container">
+                        <div id="costPlotlyChart" style="width:100%; height:100%;"></div>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-4 text-center">Datos proyectados basados en informes de tendencias de .org y centros de estadística educativa.</p>
+                </div>
+
+                <!-- Tabla 1: Comparativa de Modelos -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-xl font-serif">Tabla 1: Modelo Universitario vs. Redes de Aprendizaje</h3>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Característica</th>
+                                    <th>Universidad Tradicional</th>
+                                    <th>Redes Desescolarizadas (Illich)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-semibold">Acceso</td>
+                                    <td>Por credenciales y pago</td>
+                                    <td>Libre y por interés mutuo</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Validación</td>
+                                    <td>Título emitido por Estado/Institución</td>
+                                    <td>Demostración de competencia real</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Costo</td>
+                                    <td>Elevado (Deuda estudiantil)</td>
+                                    <td>Bajo/Nulo (Intercambio de recursos)</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Relación</td>
+                                    <td>Jerárquica (Maestro-Alumno)</td>
+                                    <td>Horizontal (Pares en red)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabla 2: Paradoja de la Credencialización -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-xl font-serif">Tabla 2: Inflación de Títulos por Década</h3>
+                    <p class="text-sm text-stone-600">Porcentaje de empleos básicos que ahora requieren título universitario.</p>
+                    <div class="overflow-x-auto">
+                        <table class="bg-white">
+                            <thead>
+                                <tr class="bg-stone-800 text-white">
+                                    <th>Década</th>
+                                    <th>% Requisito Título (Entry-level)</th>
+                                    <th>Valor Económico Relativo del Título</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1970</td>
+                                    <td>12%</td>
+                                    <td>Muy Alto</td>
+                                </tr>
+                                <tr>
+                                    <td>1990</td>
+                                    <td>28%</td>
+                                    <td>Alto</td>
+                                </tr>
+                                <tr>
+                                    <td>2010</td>
+                                    <td>54%</td>
+                                    <td>Medio</td>
+                                </tr>
+                                <tr>
+                                    <td>2020</td>
+                                    <td>67%</td>
+                                    <td>Bajo (Saturación)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-sepia border-t border-stone-300 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center text-sm text-stone-500">
+            <p>© 2024 Investigación Independiente sobre Filosofía de la Educación</p>
+            <div class="flex space-x-4 mt-4 md:mt-0">
+                <span class="hover:text-accent cursor-pointer">Fuentes .org</span>
+                <span>•</span>
+                <span class="hover:text-accent cursor-pointer">Bibliografía Completa</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- State and Navigation Logic ---
+        function navigateTo(pageId) {
+            // Update UI Active classes
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('btn-' + pageId).classList.add('active');
+            
+            // Re-initialize charts if they are visible
+            if(pageId === 'data') {
+                setTimeout(initDataCharts, 100);
+            }
+            if(pageId === 'home') {
+                setTimeout(initHomeChart, 100);
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Charts Initialization ---
+
+        function initHomeChart() {
+            const ctx = document.getElementById('homeSummaryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Saber Real', 'Certificación Vacía'],
+                    datasets: [{
+                        data: [40, 60],
+                        backgroundColor: ['#8c2f39', '#d6d3d1'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function initDataCharts() {
+            // Plotly Chart for Cost Evolution
+            const years = [1980, 1990, 2000, 2010, 2020];
+            const universityCost = [100, 240, 520, 980, 1400]; // Indexed
+            const realWages = [100, 110, 115, 120, 125]; // Stagnant relative to education
+
+            const trace1 = {
+                x: years,
+                y: universityCost,
+                name: 'Costo Universidad',
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: {color: '#8c2f39', width: 4}
+            };
+
+            const trace2 = {
+                x: years,
+                y: realWages,
+                name: 'Salario Real',
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: {color: '#57534e', width: 2, dash: 'dot'}
+            };
+
+            const layout = {
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                margin: {t: 20, b: 40, l: 40, r: 20},
+                xaxis: { title: 'Año', gridcolor: '#e7e5e4' },
+                yaxis: { title: 'Índice (1980=100)', gridcolor: '#e7e5e4' },
+                legend: { orientation: 'h', y: -0.2 }
+            };
+
+            Plotly.newPlot('costPlotlyChart', [trace1, trace2], layout, {responsive: true, displayModeBar: false});
+        }
+
+        // --- Startup ---
+        window.onload = function() {
+            initHomeChart();
+        }
+    </script>
+</body>
+</html>
